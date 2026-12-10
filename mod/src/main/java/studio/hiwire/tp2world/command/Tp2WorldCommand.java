@@ -99,17 +99,16 @@ public class Tp2WorldCommand extends CommandBase {
       final var currentWorld = senderStore.getExternalData().getWorld();
 
       // Execute on world thread - getComponent must be called from world thread
-      currentWorld.execute(
-          () -> {
-            final var targetPlayerRef =
-                senderStore.getComponent(senderRef, PlayerRef.getComponentType());
-            if (targetPlayerRef == null) {
-              context.sendMessage(MESSAGE_PLAYER_NOT_IN_WORLD);
-              return;
-            }
-            executeOnWorldThread(
-                context, senderStore, senderRef, targetWorld, worldName, true, targetPlayerRef);
-          });
+      currentWorld.execute(() -> {
+        final var targetPlayerRef =
+            senderStore.getComponent(senderRef, PlayerRef.getComponentType());
+        if (targetPlayerRef == null) {
+          context.sendMessage(MESSAGE_PLAYER_NOT_IN_WORLD);
+          return;
+        }
+        executeOnWorldThread(
+            context, senderStore, senderRef, targetWorld, worldName, true, targetPlayerRef);
+      });
     } else {
       // Teleport another player
       final var targetPlayerRef = this.playerArg.get(context);
@@ -128,10 +127,9 @@ public class Tp2WorldCommand extends CommandBase {
       final var currentWorld = store.getExternalData().getWorld();
 
       // Execute teleport on the target player's world thread
-      currentWorld.execute(
-          () ->
-              executeOnWorldThread(
-                  context, store, ref, targetWorld, worldName, false, targetPlayerRef));
+      currentWorld.execute(() ->
+          executeOnWorldThread(
+              context, store, ref, targetWorld, worldName, false, targetPlayerRef));
     }
   }
 
@@ -180,16 +178,15 @@ public class Tp2WorldCommand extends CommandBase {
                   spawnPoint);
             },
             currentWorld)
-        .exceptionally(
-            throwable -> {
-              Tp2WorldPlugin.get()
-                  .getLogger()
-                  .at(Level.WARNING)
-                  .withCause(throwable)
-                  .log("Failed to resolve spawn point of world " + worldName);
-              context.sendMessage(MESSAGE_SPAWN_UNAVAILABLE.param("world", worldName));
-              return null;
-            });
+        .exceptionally(throwable -> {
+          Tp2WorldPlugin.get()
+              .getLogger()
+              .at(Level.WARNING)
+              .withCause(throwable)
+              .log("Failed to resolve spawn point of world " + worldName);
+          context.sendMessage(MESSAGE_SPAWN_UNAVAILABLE.param("world", worldName));
+          return null;
+        });
   }
 
   private void teleport(

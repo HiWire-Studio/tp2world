@@ -1,4 +1,4 @@
-# HiWire - Tp2World v0.4.0
+# HiWire - Tp2World v0.5.0
 
 A teleport-to-world command mod for Hytale single- and multiplayer by HiWire Studio
 
